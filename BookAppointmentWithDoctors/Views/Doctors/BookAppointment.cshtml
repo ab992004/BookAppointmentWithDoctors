@@ -1,0 +1,65 @@
+﻿@model IEnumerable<Doctor>
+<h1>Book Appointment</h1>
+<!-- Filter Section -->
+<section class="py-3 filter-bar">
+    <div class="container">
+        <div class="row" style="background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;">
+            <div class="col-12">
+                <form>
+                    <div class="row">
+                        <!-- Product Name -->
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" placeholder="Doctor Name" name="Name" value="@ViewBag.Name">
+                        </div>
+                        <!-- Specialization Name -->
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" placeholder="Specialization Name" name="Specialization" value="@ViewBag.Specialization">
+                        </div>
+                        <!-- Submit Button -->
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-dark w-100">Filter</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row">
+@foreach (var doctor in Model)
+{
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <img class="card-img" src="~/images/@doctor.Img" style="width: 100%; height: auto;" alt="Doctor Image">
+            <div class="card-body">
+                <h5 class="card-title">@doctor.Name</h5>
+                <p class="card-text">Specialization: @doctor.Specialization</p>
+                    <a href="CompleteAppointment/@doctor.Id" class="btn btn-primary">Book Appointment</a>
+            </div>
+        </div>
+    </div>
+}
+</div>
+
+<div class="row d-flex justify-content-center align-content-center">
+    <nav aria-label="Page navigation example">
+        <ul style="display: flex;justify-content: center;" class="pagination">
+            @if (ViewBag.currentPage > 1)
+            {
+                <li class="page-item"><a class="page-link" href="?page=@(ViewBag.currentPage - 1)">Previous</a></li>
+            }
+            @for (var i = 1; i <= ViewBag.totalPages; i++)
+            {
+                <li class="page-item"><a class="page-link" href="?page=@i">@i</a></li>
+            }
+            @if (ViewBag.currentPage < ViewBag.totalPages)
+            {
+                <li class="page-item"><a class="page-link" href="?page=@(ViewBag.currentPage + 1)">Next</a></li>
+            }
+        </ul>
+    </nav>
+</div>

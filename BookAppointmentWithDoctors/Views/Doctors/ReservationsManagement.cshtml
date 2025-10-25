@@ -1,0 +1,26 @@
+﻿@model IEnumerable<BookedAppointment>
+@{
+    ViewData["Title"] = "Reservations Management";
+}
+
+<h1>Reservations Management</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Doctor Name</th>
+            <th>Appointment Date</th>
+            <th>Appointment Time</th>
+        </tr>
+    </thead>
+    @foreach(var Appointment in Model)
+    {
+        <tbody>
+            <tr>
+                <td>@Appointment.PatientName</td>
+                <td>@Appointment.AppointmentDate.ToString("dd/MM/yyyy")</td>
+                <td>@Appointment.AppointmentTime</td>
+            </tr>
+        </tbody>
+    }
+</table>

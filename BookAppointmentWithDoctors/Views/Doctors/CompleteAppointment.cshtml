@@ -1,0 +1,128 @@
+﻿
+@{
+    ViewData["Title"] = "Complete Appointment";
+}
+
+<h1>Complete Appointment with Doctor Name</h1>
+
+<form id="appointmentForm" method="post" asp-controller="Doctors" asp-action="CompleteAppointment">
+    <!-- إضافة Doctor ID كـ hidden field -->
+    <input type="hidden" name="doctorId" value="@ViewBag.DoctorId" />
+
+    <div class="form-group">
+        <label for="patientName">Patient Name:</label>
+        <input type="text" class="form-control" id="patientName" name="patientName" required>
+    </div>
+    <div class="form-group">
+        <label for="appointmentDate">Appointment Date:</label>
+        <input type="date" class="form-control" id="appointmentDate" name="appointmentDate" required>
+    </div>
+    <div class="form-group">
+        <label for="appointmentTime">Appointment Time:</label>
+        <input type="time" class="form-control" id="appointmentTime" name="appointmentTime" required>
+    </div>
+    <br />
+    <button type="submit" class="btn btn-primary" id="submitBtn">Complete Appointment</button>
+</form>
+
+<!-- Success Modal -->
+@*<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="successModalLabel">Appointment Completed</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Your appointment has been successfully completed. Thank you!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var appointmentForm = document.getElementById('appointmentForm');
+        appointmentForm.addEventListener('submit', function (e) {
+            // Show the success modal after form submission
+            var myModal = new bootstrap.Modal(document.getElementById('successModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            myModal.show();
+            // Prevent the default form submission
+            e.preventDefault();
+        });
+    });
+</script>
+*@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var appointmentDate = document.getElementById('appointmentDate');
+        var appointmentTime = document.getElementById('appointmentTime');
+
+        // تعيين تاريخ اليوم كحد أدنى
+        var today = new Date().toISOString().split('T')[0];
+        appointmentDate.setAttribute('min', today);
+
+        // منع الجمعة (5) والسبت (6)
+        appointmentDate.addEventListener('input', function(e) {
+            var selectedDate = new Date(this.value + 'T00:00:00');
+            var dayOfWeek = selectedDate.getDay();
+
+            if (dayOfWeek === 5 || dayOfWeek === 6) {
+                alert('Doctor is not available on Fridays and Saturdays');
+                this.value = '';
+            }
+        });
+
+        // تحديد الأوقات المتاحة من 9 صباحاً لـ 4:30 مساءً
+        appointmentTime.setAttribute('min', '09:00');
+        appointmentTime.setAttribute('max', '16:30');
+        appointmentTime.setAttribute('step', '1800'); // 30 دقيقة
+
+        // التحقق من الوقت عند التغيير
+        appointmentTime.addEventListener('change', function(e) {
+            var time = this.value;
+            if (time) {
+                var [hours, minutes] = time.split(':').map(Number);
+
+                // التحقق من ساعات العمل (9 صباحاً حتى 4:30 مساءً)
+                if (hours < 9 || hours > 16 || (hours === 16 && minutes > 30)) {
+                    alert('Available times are from 9:00 AM to 4:30 PM');
+                    this.value = '';
+                    return;
+                }
+
+                // التحقق من فترات نص ساعة
+                if (minutes !== 0 && minutes !== 30) {
+                    alert('Appointments are available every 30 minutes (e.g., 9:00, 9:30, 10:00)');
+                    this.value = '';
+                }
+            }
+        });
+
+        // التحقق عند إرسال الفورم
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            var patientName = document.getElementById('patientName').value.trim();
+            var date = appointmentDate.value;
+            var time = appointmentTime.value;
+
+            // التحقق من ملء جميع الحقول
+            if (!patientName || !date || !time) {
+                e.preventDefault();
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // التحقق النهائي من الوقت
+            var [hours, minutes] = time.split(':').map(Number);
+            if (hours < 9 || hours > 16 || (hours === 16 && minutes > 30)) {
+                e.preventDefault();
+                alert('Available times are from 9:00 AM to 4:30 PM');
+                appointmentTime.value = '';
+                return;
+            }
+        });
+    });
+</script>
